@@ -5,16 +5,28 @@ class DistributionService {
 
   // Calculate simple Euclidean distance between two points {x, y}
   calculateDistance(loc1, loc2) {
-    const dx = loc1.x - loc2.x;
-    const dy = loc1.y - loc2.y;
-    return Math.sqrt(dx * dx + dy * dy);
+    const R = 6371e3; // Earth radius in meters
+    const phi1 = loc1.lat * Math.PI / 180;
+    const phi2 = loc2.lat * Math.PI / 180;
+    const deltaPhi = (loc2.lat - loc1.lat) * Math.PI / 180;
+    const deltaLambda = (loc2.lng - loc1.lng) * Math.PI / 180;
+
+    const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+      Math.cos(phi1) * Math.cos(phi2) *
+      Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c; // Distance in meters
   }
 
   findBestCourierForOrder(order) {
     // 1. Find all available couriers who can carry the order weight
-    const validCouriers = courierService.getAllCouriers().filter(c =>
-      c.status === 'Free' && c.maxCapacity >= order.weight
-    );
+    console.log(`Distributing Order ${order.id} (Weight: ${order.weight})`);
+
+    const validCouriers = this.courierService.getAllCouriers().filter(c => {
+      console.log(`Checking Courier ${c.id} (Vehicle: ${c.vehicle}, Capacity: ${c.maxCapacity}, Status: ${c.status})`);
+      return c.status === 'Free' && c.maxCapacity >= order.weight;
+    });
 
     if (validCouriers.length === 0) {
       return { success: false, message: `No suitable couriers available for weight ${order.weight}kg` };

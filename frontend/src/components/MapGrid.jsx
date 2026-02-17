@@ -28,6 +28,7 @@ const MapGrid = ({ orders, couriers }) => {
           }}
         >
           C{courier.id}
+          <div style={{ fontSize: '8px', marginTop: '-2px' }}>{(courier.vehicle || '?')[0].toUpperCase()}</div>
         </div>
       );
     }
@@ -35,15 +36,16 @@ const MapGrid = ({ orders, couriers }) => {
     if (order) {
       return (
         <div
-          title={`Order: ${order.id}`}
+          title={`Order: ${order.id} (${order.weight}kg)`}
           style={{
             backgroundColor: '#ffa502', // Orange
             width: '70%',
             height: '70%',
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: '11px',
+            fontSize: '10px',
             fontWeight: 'bold',
             color: '#000',
             borderRadius: '4px',
@@ -51,6 +53,7 @@ const MapGrid = ({ orders, couriers }) => {
           }}
         >
           O{order.id}
+          <div style={{ fontSize: '7px' }}>{order.weight}kg</div>
         </div>
       );
     }

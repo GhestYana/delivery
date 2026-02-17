@@ -8,9 +8,9 @@ const StatusList = ({ couriers }) => {
       backgroundColor: '#023e8a11',
       borderRadius: '8px'
     }}>
-      <h3>Couriers</h3>
+      <h3>Кур'єри</h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-        {couriers.length === 0 ? <p>No couriers</p> : null}
+        {couriers.length === 0 ? <p>Немає кур'єрів</p> : null}
 
         {couriers.map(courier => (
           <div
@@ -23,11 +23,13 @@ const StatusList = ({ couriers }) => {
               color: '#e0e1dd'
             }}
           >
-            <strong>{courier.name}</strong>
+            <strong>{courier.name}</strong> ({courier.vehicle})
             <br />
-            Status: <span style={{ color: courier.status === 'Free' ? '#48cae4' : '#ff6b6b' }}>{courier.status}</span>
+            Вантаж: до {courier.maxCapacity}кг
             <br />
-            Location: ({courier.location.x}, {courier.location.y})
+            Статус: <span style={{ color: courier.status === 'Free' ? '#48cae4' : '#ff6b6b' }}>{courier.status === 'Free' ? 'Вільний' : 'Зайнятий'}</span>
+            <br />
+            Локація: ({courier.location.lat?.toFixed(4)}, {courier.location.lng?.toFixed(4)})
           </div>
         ))}
       </div>

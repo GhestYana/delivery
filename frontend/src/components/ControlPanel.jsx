@@ -2,18 +2,25 @@ import React, { useState } from 'react';
 
 const ControlPanel = ({ onUpdate }) => {
   const [courierName, setCourierName] = useState('');
-  const [courierX, setCourierX] = useState(0);
-  const [courierY, setCourierY] = useState(0);
+  // Random start around Zaporizhzhia center
+  const [courierLat, setCourierLat] = useState('47.8388');
+  const [courierLng, setCourierLng] = useState('35.1396');
+  const [vehicle, setVehicle] = useState('walker');
 
-  const [orderX, setOrderX] = useState(0);
-  const [orderY, setOrderY] = useState(0);
+  const [orderLat, setOrderLat] = useState('47.8400');
+  const [orderLng, setOrderLng] = useState('35.1400');
+  const [weight, setWeight] = useState(1);
 
   const createCourier = async (e) => {
     e.preventDefault();
     await fetch('/api/couriers', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: courierName, location: { x: parseInt(courierX), y: parseInt(courierY) } })
+      body: JSON.stringify({
+        name: courierName,
+        location: { lat: parseFloat(courierLat), lng: parseFloat(courierLng) },
+        vehicle
+      })
     });
     setCourierName('');
     onUpdate();
@@ -25,8 +32,9 @@ const ControlPanel = ({ onUpdate }) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        pickupLocation: { x: parseInt(orderX), y: parseInt(orderY) },
-        deliveryLocation: { x: 0, y: 0 } // Default for now
+        pickupLocation: { lat: parseFloat(orderLat), lng: parseFloat(orderLng) },
+        deliveryLocation: { lat: 47.8500, lng: 35.1200 }, // Default dest
+        weight: parseInt(weight)
       })
     });
     onUpdate();
@@ -45,59 +53,83 @@ const ControlPanel = ({ onUpdate }) => {
       borderRadius: '8px',
       marginBottom: '20px'
     }}>
-      <h3>Control Panel</h3>
+      <h3>Панель Керування</h3>
 
       <div style={{ marginBottom: '20px' }}>
-        <h4>New Courier</h4>
-        <form onSubmit={createCourier} style={{ display: 'flex', gap: '10px' }}>
+        <h4>Новий Кур'єр</h4>
+        <form onSubmit={createCourier} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
           <input
-            placeholder="Name"
+            placeholder="Ім'я"
             value={courierName}
             onChange={e => setCourierName(e.target.value)}
             required
+            style={{ minWidth: '100px', flex: 1 }}
           />
           <input
             type="number"
-            placeholder="X"
-            value={courierX}
-            onChange={e => setCourierX(e.target.value)}
-            style={{ width: '50px' }}
+            placeholder="Lat"
+            value={courierLat}
+            onChange={e => setCourierLat(e.target.value)}
+            style={{ width: '80px' }}
+            step="0.0001"
           />
           <input
             type="number"
-            placeholder="Y"
-            value={courierY}
-            onChange={e => setCourierY(e.target.value)}
-            style={{ width: '50px' }}
+            placeholder="Lng"
+            value={courierLng}
+            onChange={e => setCourierLng(e.target.value)}
+            style={{ width: '80px' }}
+            step="0.0001"
           />
-          <button type="submit">Add Courier</button>
+          <select value={vehicle} onChange={e => setVehicle(e.target.value)} style={{ padding: '8px', borderRadius: '4px', backgroundColor: '#0d1b2a', color: 'white', border: '1px solid #1b263b' }}>
+            <option value="walker">Пішохід (5кг)</option>
+            <option value="bicycle">Велосипед (15кг)</option>
+            <option value="car">Авто (50кг)</option>
+          </select>
+          <button type="submit" style={{ whiteSpace: 'nowrap' }}>Додати</button>
         </form>
       </div>
 
       <div style={{ marginBottom: '20px' }}>
-        <h4>New Order</h4>
-        <form onSubmit={createOrder} style={{ display: 'flex', gap: '10px' }}>
-          <input
-            type="number"
-            placeholder="X"
-            value={orderX}
-            onChange={e => setOrderX(e.target.value)}
-            style={{ width: '50px' }}
-          />
-          <input
-            type="number"
-            placeholder="Y"
-            value={orderY}
-            onChange={e => setOrderY(e.target.value)}
-            style={{ width: '50px' }}
-          />
-          <button type="submit">Create Order</button>
+        <h4>Нове Замовлення</h4>
+        <form onSubmit={createOrder} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <span>Звідки:</span>
+            <input
+              type="number"
+              placeholder="Lat"
+              value={orderLat}
+              onChange={e => setOrderLat(e.target.value)}
+              style={{ width: '80px' }}
+              step="0.0001"
+            />
+            <input
+              type="number"
+              placeholder="Lng"
+              value={orderLng}
+              onChange={e => setOrderLng(e.target.value)}
+              style={{ width: '80px' }}
+              step="0.0001"
+            />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <span>Вага:</span>
+            <input
+              type="number"
+              placeholder="кг"
+              value={weight}
+              onChange={e => setWeight(e.target.value)}
+              style={{ width: '60px' }}
+              min="1"
+            />
+          </div>
+          <button type="submit" style={{ whiteSpace: 'nowrap' }}>Створити</button>
         </form>
       </div>
 
       <div>
-        <button onClick={distributeAll} style={{ backgroundColor: '#007bff', color: 'white', padding: '10px' }}>
-          Distribute All Pending Orders
+        <button onClick={distributeAll} style={{ backgroundColor: '#007bff', color: 'white', padding: '10px', width: '100%' }}>
+          Розподілити всі замовлення
         </button>
       </div>
     </div>

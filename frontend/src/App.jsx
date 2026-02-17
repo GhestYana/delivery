@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import MapGrid from './components/MapGrid';
+import MapLeaflet from './components/MapLeaflet';
 import ControlPanel from './components/ControlPanel';
 import StatusList from './components/StatusList';
 import './App.css';
@@ -11,20 +11,10 @@ function App() {
 
   const fetchData = async () => {
     try {
-      const [couriersRes, ordersRes] = await Promise.all([
-        fetch('/api/couriers'),
-        fetch('/api/orders')
-      ]);
-
-      if (!couriersRes.ok || !ordersRes.ok) {
-        throw new Error(`API Error: ${couriersRes.status} ${ordersRes.status}`);
-      }
-
-      const couriersData = await couriersRes.json();
-      const ordersData = await ordersRes.json();
-
-      setCouriers(Array.isArray(couriersData) ? couriersData : []);
-      setOrders(Array.isArray(ordersData) ? ordersData : []);
+      const ordersRes = await fetch('/api/orders');
+      const couriersRes = await fetch('/api/couriers');
+      setOrders(await ordersRes.json());
+      setCouriers(await couriersRes.json());
     } catch (error) {
       console.error('Error fetching data:', error);
     }
@@ -32,14 +22,14 @@ function App() {
 
   useEffect(() => {
     fetchData();
-    const interval = setInterval(fetchData, 2000); // Poll every 2 seconds
+    const interval = setInterval(fetchData, 2000); // Poll every 2s
     return () => clearInterval(interval);
   }, []);
 
   return (
     <div className="app-container">
       <header className="app-header">
-        <h1>Delivery Distribution Core</h1>
+        <h1>Ядро Розподілу Доставки</h1>
       </header>
 
       <main className="app-content">
@@ -49,15 +39,15 @@ function App() {
         </div>
 
         <div className="right-panel">
-          <h3>Live Map (20x20)</h3>
-          <MapGrid orders={orders} couriers={couriers} />
+          <h3>Мапа Запоріжжя</h3>
+          <MapLeaflet orders={orders} couriers={couriers} />
 
           <div style={{ marginTop: '20px' }}>
-            <h4>Pending Orders</h4>
+            <h4>Очікують виконання</h4>
             <ul>
               {orders.filter(o => o.status === 'pending').map(o => (
                 <li key={o.id}>
-                  Order #{o.id} at ({o.pickupLocation.x}, {o.pickupLocation.y})
+                  Замовлення #{o.id} в точці ({o.pickupLocation.lat?.toFixed(4)}, {o.pickupLocation.lng?.toFixed(4)}), вага {o.weight}кг
                 </li>
               ))}
             </ul>
