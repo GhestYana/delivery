@@ -6,8 +6,12 @@ class CourierService {
     this.nextId = 1;
   }
 
-  createCourier(name, location) {
-    const courier = new Courier(this.nextId++, name, location);
+  createCourier(name, location, vehicle) {
+    let maxCapacity = 5;
+    if (vehicle === 'bicycle') maxCapacity = 15;
+    if (vehicle === 'car') maxCapacity = 50;
+
+    const courier = new Courier(this.nextId++, name, location, vehicle, maxCapacity);
     this.couriers.push(courier);
     return courier;
   }

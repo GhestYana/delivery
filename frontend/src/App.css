@@ -1,42 +1,73 @@
-#root {
-  max-width: 1280px;
+body {
+  background-color: #000814;
+  color: #e0e1dd;
+  margin: 0;
+}
+
+.app-container {
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+.app-header {
+  border-bottom: 2px solid #1e6091;
+  margin-bottom: 30px;
+  padding-bottom: 10px;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.app-header h1 {
+  color: #48cae4;
+  text-shadow: 0 0 10px rgba(72, 202, 228, 0.3);
+  margin: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+.app-content {
+  display: flex;
+  gap: 40px;
+  /* Increased gap */
+  flex-wrap: wrap;
+  /* Allow wrapping */
 }
 
-.card {
-  padding: 2em;
+.left-panel {
+  flex: 1;
+  max-width: 350px;
 }
 
-.read-the-docs {
-  color: #888;
+.right-panel {
+  flex: 3;
+}
+
+button {
+  background-color: #0077b6;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background-color: #0096c7;
+}
+
+input {
+  background-color: #0d1b2a;
+  border: 1px solid #1b263b;
+  color: white;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+input:focus {
+  outline: 1px solid #48cae4;
+}
+
+/* Component specific styles overrides (if not inline) */
+h3,
+h4 {
+  color: #caf0f8;
 }

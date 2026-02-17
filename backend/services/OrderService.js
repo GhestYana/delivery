@@ -6,8 +6,8 @@ class OrderService {
     this.nextId = 1;
   }
 
-  createOrder(pickupLocation, deliveryLocation) {
-    const order = new Order(this.nextId++, pickupLocation, deliveryLocation);
+  createOrder(pickupLocation, deliveryLocation, weight) {
+    const order = new Order(this.nextId++, pickupLocation, deliveryLocation, weight);
     this.orders.push(order);
     return order;
   }

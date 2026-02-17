@@ -5,9 +5,10 @@ const courierService = require('../services/CourierService');
 const distributionService = require('../services/DistributionService');
 
 // Order Routes
+// Create Order
 router.post('/orders', (req, res) => {
-  const { pickupLocation, deliveryLocation } = req.body;
-  const order = orderService.createOrder(pickupLocation, deliveryLocation);
+  const { pickupLocation, deliveryLocation, weight } = req.body;
+  const order = orderService.createOrder(pickupLocation, deliveryLocation, weight);
   res.status(201).json(order);
 });
 
@@ -16,9 +17,10 @@ router.get('/orders', (req, res) => {
 });
 
 // Courier Routes
+// Create Courier
 router.post('/couriers', (req, res) => {
-  const { name, location } = req.body;
-  const courier = courierService.createCourier(name, location);
+  const { name, location, vehicle } = req.body;
+  const courier = courierService.createCourier(name, location, vehicle);
   res.status(201).json(courier);
 });
 
