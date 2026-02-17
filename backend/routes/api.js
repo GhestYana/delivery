@@ -35,7 +35,7 @@ router.post('/distribute/:orderId', (req, res) => {
     if (result.success) {
       res.json(result);
     } else {
-      res.status(404).json(result);
+      res.status(200).json(result);
     }
   } else {
     res.status(400).json({ error: 'Order not suitable for distribution' });
@@ -45,6 +45,12 @@ router.post('/distribute/:orderId', (req, res) => {
 router.post('/distribute-all', (req, res) => {
   const results = distributionService.distributeAllPending();
   res.json(results);
+});
+
+// Complete Order / Free Courier
+router.post('/couriers/:id/complete', (req, res) => {
+  const result = distributionService.completeOrder(req.params.id);
+  res.json(result);
 });
 
 module.exports = router;

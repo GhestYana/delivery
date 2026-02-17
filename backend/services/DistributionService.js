@@ -3,6 +3,12 @@ const orderService = require('./OrderService');
 
 class DistributionService {
 
+  constructor() {
+    this.courierService = courierService;
+    this.orderService = orderService;
+    this.pendingQueue = []; // Queue for unassigned orders
+  }
+
   // Calculate simple Euclidean distance between two points {x, y}
   calculateDistance(loc1, loc2) {
     const R = 6371e3; // Earth radius in meters
@@ -21,30 +27,67 @@ class DistributionService {
 
   findBestCourierForOrder(order) {
     // 1. Find all available couriers who can carry the order weight
-    console.log(`Distributing Order ${order.id} (Weight: ${order.weight})`);
+    // console.log(`Distributing Order ${order.id} (Weight: ${order.weight})`);
 
-    const validCouriers = this.courierService.getAllCouriers().filter(c => {
-      console.log(`Checking Courier ${c.id} (Vehicle: ${c.vehicle}, Capacity: ${c.maxCapacity}, Status: ${c.status})`);
-      return c.status === 'Free' && c.maxCapacity >= order.weight;
-    });
+    const validCouriers = this.courierService.getAllCouriers().filter(c =>
+      c.status === 'Free' &&
+      c.maxCapacity >= order.weight &&
+      c.location && typeof c.location.lat === 'number' && typeof c.location.lng === 'number'
+    );
 
     if (validCouriers.length === 0) {
-      return { success: false, message: `No suitable couriers available for weight ${order.weight}kg` };
+      console.log(`No couriers available. Adding Order ${order.id} to queue.`);
+      this.pendingQueue.push(order);
+      return null;
     }
 
-    // 2. Find the nearest one
-    let nearestCourier = null;
-    let minDistance = Infinity;
+    // 2. Find best courier (Strict Nearest Neighbor)
+    // Sort by distance first
+    const candidates = validCouriers.map(c => ({
+      courier: c,
+      distance: this.calculateDistance(order.pickupLocation, c.location)
+    })).sort((a, b) => a.distance - b.distance);
 
-    for (const courier of validCouriers) {
-      const distance = this.calculateDistance(order.pickupLocation, courier.location);
-      if (distance < minDistance) {
-        minDistance = distance;
-        nearestCourier = courier;
-      }
-    }
+    const bestCourier = candidates[0].courier;
+
+    console.log(`Assigned Order ${order.id} to Courier ${bestCourier.name} (Dist: ${candidates[0].distance.toFixed(0)}m)`);
 
     return bestCourier;
+  }
+
+  // Called when a courier finishes an order
+  completeOrder(courierId) {
+    const courier = this.courierService.getAllCouriers().find(c => c.id === parseInt(courierId));
+    if (!courier) return { success: false, message: 'Courier not found' };
+
+    courier.status = 'Free';
+    courier.completedOrdersToday = (courier.completedOrdersToday || 0) + 1;
+    console.log(`Courier ${courier.name} completed order. Total today: ${courier.completedOrdersToday}`);
+
+    this.checkQueue(courier);
+    return { success: true, courier };
+  }
+
+  checkQueue(courier) {
+    if (this.pendingQueue.length === 0) return;
+
+    // Find first order in queue that this courier can take
+    const orderIndex = this.pendingQueue.findIndex(o => courier.maxCapacity >= o.weight);
+
+    if (orderIndex !== -1) {
+      const order = this.pendingQueue.splice(orderIndex, 1)[0];
+      console.log(`Assigning queued Order ${order.id} to freed Courier ${courier.name}`);
+
+      this.assignOrderToCourier(order, courier);
+    }
+  }
+
+  assignOrderToCourier(order, courier) {
+    orderService.updateOrder(order.id, {
+      assignedCourierId: courier.id,
+      status: 'assigned'
+    });
+    courierService.updateStatus(courier.id, 'Busy');
   }
 
   // Main distribution method
@@ -62,15 +105,7 @@ class DistributionService {
     const courier = this.findBestCourierForOrder(order);
 
     if (courier) {
-      // 4. Change status to Busy
-      orderService.updateOrder(order.id, {
-        assignedCourierId: courier.id,
-        status: 'assigned'
-      });
-
-      courierService.updateStatus(courier.id, 'Busy');
-
-      // 5. Return result
+      this.assignOrderToCourier(order, courier);
       return {
         success: true,
         order: order,
@@ -78,10 +113,10 @@ class DistributionService {
       };
     }
 
-    // Return status “No couriers available”
+    // Return status “No couriers available” (but it might be in queue now)
     return {
       success: false,
-      message: 'No couriers available'
+      message: 'No couriers available, added to queue'
     };
   }
 
@@ -91,7 +126,10 @@ class DistributionService {
     const results = [];
 
     for (const order of pendingOrders) {
-      results.push(this.distributeOrder(order.id));
+      // Don't redistribute if already in queue
+      if (!this.pendingQueue.includes(order)) {
+        results.push(this.distributeOrder(order.id));
+      }
     }
 
     return results;

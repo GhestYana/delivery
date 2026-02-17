@@ -7,7 +7,7 @@ import './App.css';
 function App() {
   const [couriers, setCouriers] = useState([]);
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [mapClickLocation, setMapClickLocation] = useState(null);
 
   const fetchData = async () => {
     try {
@@ -34,13 +34,13 @@ function App() {
 
       <main className="app-content">
         <div className="left-panel">
-          <ControlPanel onUpdate={fetchData} />
+          <ControlPanel onUpdate={fetchData} mapClickLocation={mapClickLocation} />
           <StatusList couriers={couriers} />
         </div>
 
         <div className="right-panel">
           <h3>Мапа Запоріжжя</h3>
-          <MapLeaflet orders={orders} couriers={couriers} />
+          <MapLeaflet orders={orders} couriers={couriers} onMapClick={setMapClickLocation} />
 
           <div style={{ marginTop: '20px' }}>
             <h4>Очікують виконання</h4>

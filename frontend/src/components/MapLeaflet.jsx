@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
@@ -32,12 +32,22 @@ const orderIcon = new L.Icon({
   shadowSize: [41, 41]
 });
 
-const MapLeaflet = ({ orders, couriers }) => {
+const MapEvents = ({ onMapClick }) => {
+  useMapEvents({
+    click(e) {
+      if (onMapClick) onMapClick(e.latlng);
+    },
+  });
+  return null;
+};
+
+const MapLeaflet = ({ orders, couriers, onMapClick }) => {
   const position = [47.8388, 35.1396]; // Zaporizhzhia Center
 
   return (
     <div style={{ height: '500px', width: '100%', borderRadius: '8px', overflow: 'hidden', border: '2px solid #1e6091' }}>
       <MapContainer center={position} zoom={12} style={{ height: '100%', width: '100%' }}>
+        <MapEvents onMapClick={onMapClick} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

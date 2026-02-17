@@ -1,6 +1,9 @@
-import React from 'react';
+const StatusList = ({ couriers, onComplete }) => {
 
-const StatusList = ({ couriers }) => {
+  const completeOrder = (id) => {
+    if (onComplete) onComplete(id);
+  };
+
   return (
     <div style={{
       border: '1px solid #1e6091',
@@ -25,9 +28,19 @@ const StatusList = ({ couriers }) => {
           >
             <strong>{courier.name}</strong> ({courier.vehicle})
             <br />
-            Вантаж: до {courier.maxCapacity}кг
+            Stats: {courier.maxCapacity}kg max | Done: {courier.completedOrdersToday || 0}
             <br />
-            Статус: <span style={{ color: courier.status === 'Free' ? '#48cae4' : '#ff6b6b' }}>{courier.status === 'Free' ? 'Вільний' : 'Зайнятий'}</span>
+            Статус: <span style={{ color: courier.status === 'Free' ? '#48cae4' : '#ff6b6b' }}>
+              {courier.status === 'Free' ? 'Вільний' : 'Зайнятий'}
+            </span>
+            {courier.status === 'Busy' && (
+              <button
+                onClick={() => completeOrder(courier.id)}
+                style={{ marginLeft: '10px', padding: '2px 5px', fontSize: '10px', cursor: 'pointer' }}
+              >
+                Завершити
+              </button>
+            )}
             <br />
             Локація: ({courier.location.lat?.toFixed(4)}, {courier.location.lng?.toFixed(4)})
           </div>

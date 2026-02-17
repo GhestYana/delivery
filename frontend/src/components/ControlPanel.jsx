@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
-const ControlPanel = ({ onUpdate }) => {
+const ControlPanel = ({ onUpdate, mapClickLocation }) => {
   const [courierName, setCourierName] = useState('');
+  const [fillMode, setFillMode] = useState('courier'); // 'courier' | 'order'
+
   // Random start around Zaporizhzhia center
   const [courierLat, setCourierLat] = useState('47.8388');
   const [courierLng, setCourierLng] = useState('35.1396');
@@ -10,6 +12,18 @@ const ControlPanel = ({ onUpdate }) => {
   const [orderLat, setOrderLat] = useState('47.8400');
   const [orderLng, setOrderLng] = useState('35.1400');
   const [weight, setWeight] = useState(1);
+
+  useEffect(() => {
+    if (mapClickLocation) {
+      if (fillMode === 'courier') {
+        setCourierLat(mapClickLocation.lat.toFixed(6));
+        setCourierLng(mapClickLocation.lng.toFixed(6));
+      } else {
+        setOrderLat(mapClickLocation.lat.toFixed(6));
+        setOrderLng(mapClickLocation.lng.toFixed(6));
+      }
+    }
+  }, [mapClickLocation, fillMode]);
 
   const createCourier = async (e) => {
     e.preventDefault();
@@ -55,6 +69,28 @@ const ControlPanel = ({ onUpdate }) => {
     }}>
       <h3>Панель Керування</h3>
 
+      <div style={{ marginBottom: '15px', color: '#fff' }}>
+        <span>Клік по карті заповнює: </span>
+        <label style={{ marginLeft: '10px' }}>
+          <input
+            type="radio"
+            name="fillMode"
+            value="courier"
+            checked={fillMode === 'courier'}
+            onChange={() => setFillMode('courier')}
+          /> Кур'єр
+        </label>
+        <label style={{ marginLeft: '10px' }}>
+          <input
+            type="radio"
+            name="fillMode"
+            value="order"
+            checked={fillMode === 'order'}
+            onChange={() => setFillMode('order')}
+          /> Замовлення
+        </label>
+      </div>
+
       <div style={{ marginBottom: '20px' }}>
         <h4>Новий Кур'єр</h4>
         <form onSubmit={createCourier} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -72,6 +108,7 @@ const ControlPanel = ({ onUpdate }) => {
             onChange={e => setCourierLat(e.target.value)}
             style={{ width: '80px' }}
             step="0.0001"
+            required
           />
           <input
             type="number"
@@ -80,6 +117,7 @@ const ControlPanel = ({ onUpdate }) => {
             onChange={e => setCourierLng(e.target.value)}
             style={{ width: '80px' }}
             step="0.0001"
+            required
           />
           <select value={vehicle} onChange={e => setVehicle(e.target.value)} style={{ padding: '8px', borderRadius: '4px', backgroundColor: '#0d1b2a', color: 'white', border: '1px solid #1b263b' }}>
             <option value="walker">Пішохід (5кг)</option>
@@ -102,6 +140,7 @@ const ControlPanel = ({ onUpdate }) => {
               onChange={e => setOrderLat(e.target.value)}
               style={{ width: '80px' }}
               step="0.0001"
+              required
             />
             <input
               type="number"
@@ -110,6 +149,7 @@ const ControlPanel = ({ onUpdate }) => {
               onChange={e => setOrderLng(e.target.value)}
               style={{ width: '80px' }}
               step="0.0001"
+              required
             />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
